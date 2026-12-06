@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+
+<Base title="Blog" description="Long-form technical and educational writing by Naum Khart.">
+  <h1>Blog</h1>
+  <p class="lede">Long-form technical and educational writing. <a href="/rss.xml">RSS</a></p>
+
+  {posts.length === 0 && <p class="empty">No posts yet.</p>}
+
+  {
+    years.map((year) => (
+      <section>
+        <h2 class="section-title">{year}</h2>
+        <PostList posts={posts.filter((p) => p.data.date.getUTCFullYear() === year)} />
+      </section>
+    ))
+  }
+</Base>

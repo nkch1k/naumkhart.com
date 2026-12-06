@@ -1,0 +1,60 @@
+---
+title: 'Writing guide (example post)'
+description: 'A reference post showing every formatting feature the blog supports.'
+date: 2026-12-06
+draft: true
+---
+
+This post is a **draft**: it shows up in `npm run dev` but is never built into the live site,
+RSS feed or sitemap. Keep it as a reference, or delete it once you have published a real post.
+
+A post is one Markdown (`.md`) or MDX (`.mdx`) file in `src/content/blog/`. The file name
+becomes the URL: `attention.md` is published at `/blog/attention/`.
+
+## Front matter
+
+```yaml
+---
+title: 'Post title'
+description: 'One sentence, used for search results, RSS and link previews.'
+date: 2027-01-15
+updated: 2027-02-01   # optional
+draft: false          # optional, default false
+toc: true             # optional; default shows a table of contents for 3+ sections
+---
+```
+
+## Mathematics
+
+Inline math such as $\mathrm{softmax}(z)_i = e^{z_i} / \sum_j e^{z_j}$ is written between
+single dollar signs. Display math uses double dollar signs:
+
+$$
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V
+$$
+
+Formulas are rendered to HTML at build time with KaTeX, so readers download no JavaScript.
+
+## Code
+
+```python
+import torch
+
+def scaled_dot_product(q, k, v):
+    scores = q @ k.transpose(-2, -1) / q.size(-1) ** 0.5
+    return scores.softmax(dim=-1) @ v
+```
+
+## Figures, tables and footnotes
+
+Put images next to the post or in `public/images/` and reference them as usual:
+`![Alt text](/images/figure.png)`.
+
+| Model | Parameters | Notes |
+| ----- | ---------- | ----- |
+| A     | 1.0B       | baseline |
+| B     | 7.0B       | larger |
+
+Footnotes are supported.[^1]
+
+[^1]: Like this one; they are collected at the end of the post.

@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, activeLinks, researchInterests } from '../config';
+import { cv } from '../data/cv';
+import { publications } from '../data/publications';
+
+const contact = activeLinks();
+---
+
+<Base title="CV" description="Curriculum vitae of Naum Khart.">
+  <h1>Curriculum Vitae</h1>
+  <p class="lede">
+    {site.role && <>{site.role}<br /></>}
+    {
+      contact.map(([label, href], i) => (
+        <>
+          <a href={href}>{label}</a>
+          {i < contact.length - 1 && ' · '}
+        </>
+      ))
+    }
+  </p>
+  {
+    site.cvPdf && (
+      <p class="no-print">
+        <a href={site.cvPdf}>Download PDF</a>
+      </p>
+    )
+  }
+
+  <h2 class="section-title">Research interests</h2>
+  <p>{researchInterests.join(', ')}.</p>
+
+  {
+    cv.map((section) => (
+      <section>
+        <h2 class="section-title">{section.heading}</h2>
+        {section.entries.length === 0 ? (
+          <p class="empty">To be added.</p>
+        ) : (
+          <ul class="dated">
+            {section.entries.map((e) => (
+              <li>
+                <span class="period">{e.period}</span>
+                <div>
+                  <strong>{e.title}</strong>, {e.org}
+                  {e.location && <span class="muted"> — {e.location}</span>}
+                  {e.details && e.details.length > 0 && (
+                    <ul class="details">
+                      {e.details.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))
+  }
+
+  <h2 class="section-title">Publications</h2>
+  {
+    publications.length === 0 ? (
+      <p class="empty">To be added.</p>
+    ) : (
+      <p>
+        See <a href="/publications/">Publications</a> ({publications.length}).
+      </p>
+    )
+  }
+</Base>
+
+<style>
+  .details {
+    margin: 0.3rem 0 0;
+    font-size: 0.95em;
+  }
+</style>

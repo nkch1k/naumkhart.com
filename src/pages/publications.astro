@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, links } from '../config';
+import { publications, type Publication } from '../data/publications';
+
+const kindLabel: Record<Publication['kind'], string> = {
+  paper: 'Paper',
+  preprint: 'Preprint',
+  report: 'Technical report',
+};
+
+const byYear = new Map<number, Publication[]>();
+for (const p of [...publications].sort((a, b) => b.year - a.year)) {
+  byYear.set(p.year, [...(byYear.get(p.year) ?? []), p]);
+}
+
+const linkLabels = { pdf: 'PDF', arxiv: 'arXiv', doi: 'DOI', code: 'Code', slides: 'Slides' } as const;
+---
+
+<Base title="Publications" description="Papers, preprints and technical reports by Naum Khart.">
+  <h1>Publications</h1>
+  <p class="lede">
+    Peer-reviewed papers, preprints and technical reports.
+    {links.scholar && <>Also on <a href={links.scholar}>Google Scholar</a>.</>}
+  </p>
+
+  {publications.length === 0 && <p class="empty">No publications yet.</p>}
+
+  {
+    [...byYear].map(([year, items]) => (
+      <section>
+        <h2 class="section-title">{year}</h2>
+        <ol class="pubs">
+          {items.map((p) => (
+            <li>
+              <div class="pub-title">{p.title}</div>
+              <div class="muted">
+                {p.authors.map((a, i) => (
+                  <>
+                    {a === site.name ? <strong>{a}</strong> : a}
+                    {i < p.authors.length - 1 && ', '}
+                  </>
+                ))}
+              </div>
+              <div>
+                <em>{p.venue}</em>
+                <span class="tag">{kindLabel[p.kind]}</span>
+                {p.note && <span class="tag">{p.note}</span>}
+              </div>
+              {(p.links || p.bibtex) && (
+                <div class="links">
+                  {p.links &&
+                    (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
+                      .filter((k) => p.links?.[k])
+                      .map((k) => <a href={p.links?.[k]}>{linkLabels[k]}</a>)}
+                  {p.bibtex && (
+                    <details>
+                      <summary>BibTeX</summary>
+                      <pre>
+                        <code>{p.bibtex}</code>
+                      </pre>
+                    </details>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .pubs {
+    list-style: none;
+    padding: 0;
+  }
+  .pubs li {
+    margin-bottom: 1.5rem;
+  }
+  .pub-title {
+    font-weight: 600;
+  }
+  .pubs details {
+    display: inline;
+  }
+</style>

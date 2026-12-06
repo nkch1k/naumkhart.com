@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import { links } from '../config';
+import { projects } from '../data/projects';
+---
+
+<Base title="Projects" description="Open-source projects and research implementations by Naum Khart.">
+  <h1>Projects</h1>
+  <p class="lede">
+    Open-source projects and research implementations.
+    {links.github && <>More on <a href={links.github}>GitHub</a>.</>}
+  </p>
+
+  {projects.length === 0 && <p class="empty">Projects will be listed here.</p>}
+
+  <ul class="projects">
+    {
+      projects.map((p) => (
+        <li>
+          <div>
+            {p.url ? <a href={p.url} class="name">{p.name}</a> : <span class="name">{p.name}</span>}
+            {p.year && <span class="meta"> · {p.year}</span>}
+          </div>
+          <p>{p.description}</p>
+          {p.links && p.links.length > 0 && (
+            <div class="links">
+              {p.links.map((l) => (
+                <a href={l.href}>{l.label}</a>
+              ))}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .projects {
+    list-style: none;
+    padding: 0;
+  }
+  .projects li {
+    margin-bottom: 1.75rem;
+  }
+  .projects p {
+    margin: 0.2rem 0 0.3rem;
+  }
+  .name {
+    font-weight: 600;
+  }
+</style>

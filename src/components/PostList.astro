@@ -1,0 +1,23 @@
+---
+import { formatDate, isoDate, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="dated">
+  {
+    posts.map((post) => (
+      <li>
+        <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date, 'short')}</time>
+        <span>
+          <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+          {post.data.draft && <span class="tag">draft</span>}
+        </span>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { site, links, researchInterests, activeLinks } from '../config';
+import { getPosts } from '../lib/posts';
+import { publications } from '../data/publications';
+
+const recent = (await getPosts()).slice(0, 5);
+const external = activeLinks();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  ...(site.role && { jobTitle: site.role }),
+  knowsAbout: researchInterests,
+  sameAs: Object.entries(links)
+    .filter(([k, v]) => v && k !== 'email')
+    .map(([, v]) => v),
+};
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="intro">
+    {site.portrait && <img class="portrait" src={site.portrait} alt={`Portrait of ${site.name}`} width="160" height="160" />}
+    <h1>{site.name}</h1>
+    {site.role && <p class="lede">{site.role}</p>}
+
+    <!-- TODO: replace with a short biography (two or three paragraphs). -->
+    <p class="empty">Biography to be added.</p>
+
+    {
+      external.length > 0 && (
+        <ul class="inline-list links-row">
+          {external.map(([label, href]) => (
+            <li>
+              <a href={href} rel="me">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  <h2 class="section-title">Research interests</h2>
+  <ul>
+    {researchInterests.map((i) => <li>{i}</li>)}
+  </ul>
+  <p><a href="/research/">Research directions →</a></p>
+
+  {
+    publications.length > 0 && (
+      <>
+        <h2 class="section-title">Recent publications</h2>
+        <ul>
+          {publications
+            .slice()
+            .sort((a, b) => b.year - a.year)
+            .slice(0, 3)
+            .map((p) => (
+              <li>
+                {p.title} <span class="muted">({p.venue})</span>
+              </li>
+            ))}
+        </ul>
+        <p>
+          <a href="/publications/">All publications →</a>
+        </p>
+      </>
+    )
+  }
+
+  {
+    recent.length > 0 && (
+      <>
+        <h2 class="section-title">Recent writing</h2>
+        <PostList posts={recent} />
+        <p>
+          <a href="/blog/">All posts →</a>
+        </p>
+      </>
+    )
+  }
+</Base>
+
+<style>
+  .intro::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+  .portrait {
+    float: right;
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    margin: 0 0 1rem 1.5rem;
+    border-radius: 2px;
+  }
+  @media (max-width: 600px) {
+    .portrait {
+      float: none;
+      display: block;
+      margin: 0 0 1.25rem;
+      width: 120px;
+      height: 120px;
+    }
+  }
+  .links-row {
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    margin-top: 1.5rem;
+  }
+</style>

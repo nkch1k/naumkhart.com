@@ -1,0 +1,105 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config';
+import { getPosts, formatDate, isoDate, readingMinutes, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, updated, draft } = post.data;
+
+const tocItems = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+const showToc = post.data.toc ?? tocItems.filter((h) => h.depth === 2).length >= 3;
+
+const url = new URL(`/blog/${post.id}/`, Astro.site).href;
+const year = date.getUTCFullYear();
+const lastName = site.name.split(' ').at(-1) ?? site.name;
+const firstWord = title.toLowerCase().match(/[a-z0-9]+/)?.[0] ?? 'post';
+const bibtex = `@article{${lastName.toLowerCase()}${year}${firstWord},
+  title   = {${title}},
+  author  = {${lastName}, ${site.name.split(' ').slice(0, -1).join(' ')}},
+  journal = {${new URL(site.url).host}},
+  year    = {${year}},
+  month   = {${date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })}},
+  url     = {${url}}
+}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  ...(updated && { dateModified: updated.toISOString() }),
+  author: { '@type': 'Person', name: site.name, url: site.url },
+  mainEntityOfPage: url,
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  type="article"
+  published={date}
+  modified={updated}
+  jsonLd={jsonLd}
+  noindex={draft}
+>
+  <article>
+    <header class="post-header">
+      <h1>{title}</h1>
+      <div class="meta">
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+        {
+          updated && (
+            <>
+              {' · '}updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+            </>
+          )
+        }
+        {' · '}{readingMinutes(post.body)} min read
+        {draft && <span class="tag">draft</span>}
+      </div>
+    </header>
+
+    {
+      showToc && tocItems.length > 0 && (
+        <nav class="toc" aria-label="Table of contents">
+          <details open>
+            <summary>Contents</summary>
+            <ol>
+              {tocItems.map((h) => (
+                <li class={`depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <section class="cite">
+      <p class="muted">Cited as:</p>
+      <p>{site.name}. ({year}). {title}. <em>{new URL(site.url).host}</em>. <a href={url}>{url}</a></p>
+      <details>
+        <summary class="meta">BibTeX</summary>
+        <pre><code>{bibtex}</code></pre>
+      </details>
+    </section>
+  </article>
+</Base>
